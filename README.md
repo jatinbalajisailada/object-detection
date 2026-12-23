@@ -82,10 +82,15 @@ python main.py
 
 ## Detection Gallery
 
-| IDE & Pipeline | Live Latency Telemetry |
+| IDE & Live Pipeline | Cloud GPU Inference (Colab T4) |
 | :---: | :---: |
-| ![IDE View](screenshots/ide.jpeg) | ![Latency HUD](screenshots/latency.jpeg) |
+| ![IDE View](screenshots/ide.jpeg) | ![GPU Inference](screenshots/gpu-inference.jpg) |
 
-| Multi-Object Tracking | Single-Object Detection |
+| Quantization Regression (PATCHED) | CPU Latency |
+| :---: | :---: |
+| ![CPU Latency HUD](screenshots/latency.jpeg) | ![Single Object Detection](screenshots/single_object.jpeg) |
+
+| Multi-Object Detection | Object Detection (Bowl) |
 | :---: | :---: |
 | ![Multiple Objects](screenshots/multiple.jpeg) | ![Bowl Detection](screenshots/bowl.jpeg) |
+
