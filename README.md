@@ -1,37 +1,91 @@
-# Real-Time Object Detection
+# Real-Time Object Detection (ONNX Runtime)
 
-### The Deep Learning Engine: YOLO (You Only Look Once)
-At the core of this project is a quantized **YOLO** (You Only Look Once) neural network. Unlike traditional object detection models that apply classifiers to multiple different regions of an image one by one, YOLO treats object detection as a single regression problem. It looks at the entire image exactly once, passing it through a single convolutional network to simultaneously predict multiple bounding boxes and class probabilities. 
+[**Performance**](#performance-snapshot) | [**Benchmarks**](./Benchmarks.md) | [**Architecture**](#pipeline-architecture) | [**Quickstart**](#quickstart) | [**Gallery**](#detection-gallery)
 
-By utilizing an **INT8 Quantized** version of YOLO, the model's 32-bit floating-point weights have been mathematically compressed into 8-bit integers. This drastically reduces the memory footprint and computational bandwidth required, allowing this advanced architecture to run entirely on localized edge hardware.
-
----
-
-## 🚀 Project Overview
-
-This project is a high-performance, real-time object detection dashboard written entirely in Python. It is designed to run localized computer vision models at edge-level latencies without relying on heavy cloud infrastructure. 
-
-By leveraging **ONNX Runtime** for hardware-accelerated matrix multiplication and **OpenCV** for direct matrix manipulation, this engine bypasses the typical bloat of standard deep learning pipelines. It intakes a raw webcam feed, pre-processes the multidimensional tensors using NumPy, and renders a quantized YOLO tracking model in real-time.
-
-### Key Features
-* **Bare-Metal Efficiency:** Utilizes ONNX Runtime for optimized, local CPU inference, avoiding the overhead of heavy frameworks like PyTorch during deployment.
-* **Zero-Dependency NMS:** Parses pre-filtered 3D bounding box tensors `` directly from the quantized model graph, eliminating the need for expensive manual Non-Maximum Suppression (NMS) calculations.
-* **Real-Time Telemetry:** Features a custom OpenCV Heads-Up Display (HUD) that renders dynamic bounding boxes, COCO dataset class labels, confidence scores, and live millisecond latency metrics.
-* **Lightweight Architecture:** Written purely in Python, utilizing NumPy's vectorized operations for hyper-fast frame preprocessing (BGR to RGB conversion, scaling, and batch-dimension expansion).
-
-### Tech Stack
-* **Language:** Python 3.x
-* **Computer Vision:** OpenCV (`cv2`)
-* **Matrix Operations:** NumPy
-* **Deep Learning Engine:** ONNX Runtime
+A lightweight, local real-time object detection pipeline built with **OpenCV**, **NumPy**, and **ONNX Runtime**. Designed to decouple inference from heavy training frameworks (PyTorch) and systematically benchmark edge CPU vs. cloud GPU execution on `yolo26n`.
 
 ---
 
-## 📸 Detection Gallery
+## Performance Snapshot
 
-Here are additional examples of the engine successfully classifying and tracking multiple objects in varying environments:
+*Pure inference latency (`session.run()`), averaged over 100 warmed-up runs on a static `[640x640]` input. Preprocessing and HUD rendering add `<5 ms`.*
 
-![ss ](screenshots/ide.jpeg)
-![ss ](screenshots/latency.jpeg)
-![ss ](screenshots/multiple.jpeg)
-![ss ](screenshots/bowl.jpeg)
+| Hardware | Execution Provider | Precision | Model Size | Avg Latency | Throughput |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| **Intel Core Ultra 7 (Laptop CPU)** | `CPUExecutionProvider` | **FP32** | 9.48 MB | **~20.0 ms** | ~50.0 FPS |
+| **Intel Core Ultra 7 (Laptop CPU)** | `CPUExecutionProvider` | INT8 | 2.77 MB | ~200.0 ms | ~5.0 FPS |
+| **NVIDIA T4 (Google Colab GPU)** | `CUDAExecutionProvider` | **FP32** | 9.48 MB | **11.98 ms** | ~83.47 FPS |
+| **Intel Core Ultra 7 (iGPU / NPU)** | `OpenVINOExecutionProvider` | FP16 / INT8 | — | *In progress* | — |
+
+> **Why is INT8 ~8.7x slower than FP32 on CPU?** While INT8 cut model size by **71%** (9.48 MB → 2.77 MB), un-fused quantized ops and dynamic activation overhead caused severe x86 kernel fallback. The production pipeline currently defaults to **FP32** for real-time CPU performance. See the full root-cause analysis and methodology in **[Benchmarks.md](./Benchmarks.md)**.
+
+---
+
+## Pipeline Architecture
+
+```text
+Webcam Frame (OpenCV BGR)
+   │
+   ▼  (<5 ms total pre/post-processing)
+NumPy Preprocessing (BGR → RGB, normalize [0,1], HWC → CHW, batch dim)
+   │
+   ▼
+ONNX Runtime InferenceSession (yolo26n.onnx, FP32)
+   │
+   ▼
+Direct Output Parsing (end-to-end exported 3D detection tensor — no manual NMS)
+   │
+   ▼
+OpenCV HUD Overlay (bounding boxes, COCO labels, confidence scores, live latency)
+```
+
+### Engineering Highlights
+* **Decoupled Deployment:** Runs inference directly via `onnxruntime`, removing PyTorch and Ultralytics runtime dependencies from the inference loop.
+* **Graph-Integrated Post-Processing:** Consumes pre-filtered 3D bounding box tensors directly from the exported ONNX graph, avoiding Python-side Non-Maximum Suppression (NMS) overhead.
+* **Verified Hardware Execution:** Explicitly checks `session.get_providers()` at initialization to prevent silent CPU fallbacks during GPU benchmarking.
+* **Live Telemetry:** Renders per-frame inference latency (ms) and class confidence scores directly onto the video stream.
+
+---
+
+## Quickstart
+
+### Prerequisites
+* Python 3.9+
+* Webcam (for live demo)
+
+### Installation
+```bash
+git clone [https://github.com/jatinbalajisailada/realtime-object-detection.git](https://github.com/jatinbalajisailada/realtime-object-detection.git)
+cd realtime-object-detection
+
+# Install dependencies (CPU)
+pip install opencv-python numpy onnxruntime
+
+# Optional: For NVIDIA GPU execution
+# pip uninstall -y onnxruntime && pip install onnxruntime-gpu
+```
+
+### Run Live Inference
+```bash
+python main.py
+```
+
+---
+
+## Tech Stack
+* **Inference Engine:** ONNX Runtime (`CPUExecutionProvider` / `CUDAExecutionProvider`)
+* **Preprocessing & Tensor Ops:** NumPy
+* **Video I/O & Visualization:** OpenCV (`cv2`)
+* **Model:** `yolo26n` exported to ONNX (FP32)
+
+---
+
+## Detection Gallery
+
+| IDE & Pipeline | Live Latency Telemetry |
+| :---: | :---: |
+| ![IDE View](screenshots/ide.jpeg) | ![Latency HUD](screenshots/latency.jpeg) |
+
+| Multi-Object Tracking | Single-Object Detection |
+| :---: | :---: |
+| ![Multiple Objects](screenshots/multiple.jpeg) | ![Bowl Detection](screenshots/bowl.jpeg) |
