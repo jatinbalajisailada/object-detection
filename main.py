@@ -77,7 +77,7 @@ def main():
 
         # Display latency on frame
         latency_text = f"Inference: {inference_time:.2f}ms"
-        cv2.putText(display_frame, latency_text, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
+        cv2.putText(display_frame, latency_text, (10, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
 
         # let's call each single prediction a 'detection'
         # detection = [x1, y1, x2, y2, confidence score, class id]
@@ -94,11 +94,11 @@ def main():
 
                 if w>0 and h>0:
                     #draw bounding box overlay
-                    cv2.rectangle(display_frame, (x1, y1), (x2, y2), (180, 0, 255), 2)
+                    cv2.rectangle(display_frame, (x1, y1), (x2, y2), (0, 255, 255), 1)
                     #displaying class of detected object as text
                     class_name = classNames[class_id] if 0 <= class_id < len(classNames) else "unknown"
                     label = f"{class_name} ({confidence_score:.2f})"
-                    cv2.putText(display_frame, label,(x1, y1 - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (180, 0, 255), 1)
+                    cv2.putText(display_frame, label,(x1, y1 - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 1)
 
 
         # show the annotated frame and check for exit
