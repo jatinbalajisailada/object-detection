@@ -22,7 +22,7 @@ def main():
     print("Loading model...")
 
     options = ort.SessionOptions()
-    session = ort.InferenceSession("yolo26n.onnx", sess_options=options, providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession('model/yolo26n.onnx', sess_options=options, providers=["CPUExecutionProvider"])
     # providers explicitly tells it to run the math on your CPU instead of looking for a graphics card
 
     # input layer and output layer names
