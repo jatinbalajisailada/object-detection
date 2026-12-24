@@ -1,4 +1,4 @@
-# Real-Time Object Detection (ONNX Runtime)
+# OBJECT DETECTION (ONNX Runtime)
 
 [**Performance**](#performance-snapshot) | [**Benchmarks**](./BENCHMARKS.md) | [**Architecture**](#pipeline-architecture) | [**Quickstart**](#quickstart) | [**Gallery**](#detection-gallery)
 
