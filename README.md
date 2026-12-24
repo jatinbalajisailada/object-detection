@@ -1,6 +1,6 @@
 # Real-Time Object Detection (ONNX Runtime)
 
-[**Performance**](#performance-snapshot) | [**Benchmarks**](./Benchmarks.md) | [**Architecture**](#pipeline-architecture) | [**Quickstart**](#quickstart) | [**Gallery**](#detection-gallery)
+[**Performance**](#performance-snapshot) | [**Benchmarks**](./BENCHMARKS.md) | [**Architecture**](#pipeline-architecture) | [**Quickstart**](#quickstart) | [**Gallery**](#detection-gallery)
 
 A lightweight, local real-time object detection pipeline built with **OpenCV**, **NumPy**, and **ONNX Runtime**. Designed to decouple inference from heavy training frameworks (PyTorch) and systematically benchmark edge CPU vs. cloud GPU execution on `yolo26n`.
 
