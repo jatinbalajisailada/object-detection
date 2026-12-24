@@ -1,6 +1,6 @@
 # OBJECT DETECTION (ONNX Runtime)
 
-[**Performance**](#performance-snapshot) | [**Benchmarks**](./BENCHMARKS.md) | [**Architecture**](#pipeline-architecture) | [**Quickstart**](#quickstart) | [**Gallery**](#detection-gallery)
+[**Performance**](#performance-snapshot) | [**Benchmarks**](./BENCHMARKS.md) | [**Architecture**](#pipeline-architecture) | [**Browser Demo**](#browser-deployment-nextjs--webgpu) | [**Quickstart**](#quickstart) | [**Gallery**](#detection-gallery)
 
 A lightweight, local real-time object detection pipeline built with **OpenCV**, **NumPy**, and **ONNX Runtime**. Designed to decouple inference from heavy training frameworks (PyTorch) and systematically benchmark edge CPU vs. cloud GPU execution on `yolo26n`.
 
@@ -47,6 +47,16 @@ OpenCV HUD Overlay (bounding boxes, COCO labels, confidence scores, live latency
 
 ---
 
+## Browser Deployment (Next.js + WebGPU)
+
+To make the same `yolo26n.onnx` (FP32, `640×640`) model accessible with zero local setup or Python backend, I also built and deployed a **100% client-side web app** using **Next.js** and **ONNX Runtime Web**, hosted on Vercel.
+
+* **Live Demo:** [yolo26-webgpu-bench.vercel.app](https://yolo26-webgpu-bench.vercel.app)
+* **Source Repository:** [jatinbalajisailada/yolo26-webgpu-bench](https://github.com/jatinbalajisailada/yolo26-webgpu-bench)
+* **Key Details:** Runs letterboxing (`OffscreenCanvas`), `[1, 3, 640, 640]` tensor packing, and NMS-free `[1, 300, 6]` inference inside a background **Web Worker** using zero-copy `ImageBitmap` transfers. Supports live toggling between **GPU (WebGPU)** (~100 ms on Intel Core Ultra 7 iGPU) and **CPU (WASM)** (~500 ms)—a **~5× speedup** in the browser—with automatic fallback to WASM on devices without WebGPU.
+
+---
+
 ## Quickstart
 
 ### Prerequisites
@@ -55,14 +65,16 @@ OpenCV HUD Overlay (bounding boxes, COCO labels, confidence scores, live latency
 
 ### Installation
 ```bash
-git clone [https://github.com/jatinbalajisailada/realtime-object-detection.git](https://github.com/jatinbalajisailada/realtime-object-detection.git)
-cd realtime-object-detection
-
-# Install dependencies (CPU)
+git clone [https://github.com/jatinbalajisailada/object-detection.git](https://github.com/jatinbalajisailada/object-detection.git)
+cd object-detection
+```
+Install dependencies (CPU)
+```bash
 pip install opencv-python numpy onnxruntime
-
-# Optional: For NVIDIA GPU execution
-# pip uninstall -y onnxruntime && pip install onnxruntime-gpu
+```
+Optional: For NVIDIA GPU execution
+```bash
+pip uninstall -y onnxruntime && pip install onnxruntime-gpu
 ```
 
 ### Run Live Inference
@@ -93,4 +105,3 @@ python main.py
 | Multi-Object Detection | Object Detection (Bowl) |
 | :---: | :---: |
 | ![Multiple Objects](screenshots/multiple.jpeg) | ![Bowl Detection](screenshots/bowl.jpeg) |
-
