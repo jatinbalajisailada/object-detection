@@ -30,22 +30,18 @@ To ensure apples-to-apples comparisons across devices and avoid webcam I/O noise
 | Hardware | Provider | Precision | Model Size | Avg Latency | Theoretical FPS | Notes |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | Laptop CPU (Core Ultra 7) | `CPUExecutionProvider` | **FP32** | 9.48 MB | **~20.0 ms** | ~50.0 FPS | Default production config |
-| Laptop CPU (Core Ultra 7) | `CPUExecutionProvider` | INT8 | 2.77 MB | ~200.0 ms | ~5.0 FPS | **8.7x regression** |
+| Laptop CPU (Core Ultra 7) | `CPUExecutionProvider` | INT8 | 2.77 MB | ~200.0 ms | ~5.0 FPS | **10x regression** |
 | Colab NVIDIA T4 | `CUDAExecutionProvider` | **FP32** | 9.48 MB | **11.98 ms** | ~83.47 FPS | 1.9x faster than laptop CPU FP32 |
 | Colab NVIDIA T4 | `CUDAExecutionProvider` | FP16 | — | *Not measured yet* | — | Expected speedup via T4 Tensor Cores |
 | Laptop iGPU / NPU | `OpenVINOExecutionProvider` | FP16 / INT8 | — | *Not measured yet* | — | Target backend for Intel hardware |
 
 ---
 
-## 4. Root-Cause Analysis: Why INT8 Regressed (20 ms → ~200 ms)
+## 4. Likely Causes of the INT8 Slowdown (20 ms → ~200 ms)
 
-Quantizing `yolo26n` from FP32 to INT8 reduced disk footprint by **71%** (9.48 MB → 2.77 MB), yet increased CPU inference latency from **~20 ms to ~200 ms** (~8.7x slower).
+Quantizing `yolo26n` to INT8 reduced model size by **71%** (9.48 MB → 2.77 MB), but CPU latency rose from **~20 ms to ~200 ms** (~10x slower).
 
-Because FP32 already runs at 20 ms on the same processor, the bottleneck is **not** raw CPU compute—it is quantization execution overhead in ONNX Runtime's default CPU backend (MLAS):
-
-1. **Dynamic Quantization Overhead on CNNs:** Dynamic quantization computes activation min/max scaling factors on the fly during inference. While effective for memory-bound Transformer `MatMul` layers, it is heavily penalized on convolution-dominant architectures like YOLO, where `ConvInteger` kernels on x86 are far less optimized than AVX2 FP32 convolutions.
-2. **Quantize/Dequantize (Q/DQ) Ping-Pong:** Operators without fused INT8 CPU kernels (such as `SiLU` activations, `Resize`, `Concat`, and the final detection head) force the runtime to repeatedly dequantize tensors back to FP32, execute the op, and re-quantize to INT8. On a compact nano model that already fits comfortably in CPU cache at 20 ms, conversion overhead completely outweighs integer arithmetic gains.
-3. **x86 Signedness (`S8S8` vs. `U8S8`):** Consumer Intel Core Ultra processors support AVX2 and AVX-VNNI rather than AVX-512. Using signed INT8 for both weights and activations (`S8S8`) triggers slower overflow-handling paths on x86 compared to unsigned activations with signed weights (`U8S8`).
+The likely cause is quantization overhead in ONNX Runtime's CPU backend. This has not yet been confirmed by profiling.
 
 ### Engineering Decision & Next Steps
 * **Immediate Fix:** Reverted `main.py` to **FP32** (`yolo26n.onnx`), restoring real-time **~20 ms** CPU inference.
