@@ -17,7 +17,7 @@ A lightweight, local real-time object detection pipeline built with **OpenCV**, 
 | **NVIDIA T4 (Google Colab GPU)** | `CUDAExecutionProvider` | **FP32** | 9.48 MB | **11.98 ms** | ~83.47 FPS |
 | **Intel Core Ultra 7 (iGPU / NPU)** | `OpenVINOExecutionProvider` | FP16 / INT8 | — | *In progress* | — |
 
-> **Why is INT8 ~8.7x slower than FP32 on CPU?** While INT8 cut model size by **71%** (9.48 MB → 2.77 MB), un-fused quantized ops and dynamic activation overhead caused severe x86 kernel fallback. The production pipeline currently defaults to **FP32** for real-time CPU performance. See the full root-cause analysis and methodology in **[Benchmarks.md](./Benchmarks.md)**.
+> **Why is INT8 ~8.7x slower than FP32 on CPU?** While INT8 cut model size by **71%** (9.48 MB → 2.77 MB), un-fused quantized ops and dynamic activation overhead caused severe x86 kernel fallback. The production pipeline currently defaults to **FP32** for real-time CPU performance. See the full root-cause analysis and methodology in **[Benchmarks.md](./BENCHMARKS.md)**.
 
 ---
 
